@@ -1,0 +1,29 @@
+[
+  {
+    "number": 7,
+    "state": "open",
+    "html_url": "https://github.com/OrgRootName/repo35/security/dependabot/7",
+    "created_at": "2026-11-02T15:04:05Z",
+    "dependency": { "package": { "ecosystem": "npm", "name": "lodash" }, "manifest_path": "package-lock.json", "scope": "runtime" },
+    "security_advisory": { "ghsa_id": "GHSA-xxxx-xxxx-xxxx", "cve_id": "CVE-2026-0001", "summary": "Prototype pollution in lodash", "severity": "high", "classification": "general" },
+    "security_vulnerability": { "package": { "ecosystem": "npm", "name": "lodash" }, "severity": "high" }
+  },
+  {
+    "number": 8,
+    "state": "open",
+    "html_url": "https://github.com/OrgRootName/repo35/security/dependabot/8",
+    "created_at": "2026-12-01T09:00:00Z",
+    "dependency": { "package": { "ecosystem": "npm", "name": "evil-pkg" }, "manifest_path": "package.json" },
+    "security_advisory": { "ghsa_id": "GHSA-yyyy-yyyy-yyyy", "cve_id": null, "summary": "Malware in evil-pkg", "severity": "critical", "classification": "malware" },
+    "security_vulnerability": { "package": { "ecosystem": "npm", "name": "evil-pkg" }, "severity": "critical" }
+  },
+  {
+    "number": 9,
+    "state": "open",
+    "html_url": "https://github.com/OrgRootName/repo35/security/dependabot/9",
+    "created_at": "2026-12-03T11:30:00Z",
+    "dependency": { "package": { "ecosystem": "nuget", "name": "Newtonsoft.Json" }, "manifest_path": "src/App/App.csproj" },
+    "security_advisory": { "ghsa_id": "GHSA-zzzz-zzzz-zzzz", "cve_id": "CVE-2026-0002", "summary": "Improper handling of deeply nested JSON", "severity": "critical", "classification": "general" },
+    "security_vulnerability": { "package": { "ecosystem": "nuget", "name": "Newtonsoft.Json" }, "severity": "critical" }
+  }
+]

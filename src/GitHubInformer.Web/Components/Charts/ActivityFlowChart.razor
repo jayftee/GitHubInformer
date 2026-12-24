@@ -1,0 +1,46 @@
+@*
+    The Activity page's flow chart over the period's time slots: New alerts, Remediated and Dismissed as bars on the left
+    axis (counts per slot), and Net change as a running line on the right axis, both axes sharing their zero line.
+    Each series takes its tile's colour (--fam-<key>). The server embeds the payload as JSON; js/dashboard.js draws it with ECharts.
+*@
+@using System.Text.Json
+@using GitHubInformer.Core
+
+<div class="chart trend" data-chart="flow" data-payload="@Payload()" role="img" aria-label="@Description()"></div>
+
+@code {
+    // The bar series, by tile key, in legend order; the line is Net change.
+    private const string Line = "net-change";
+
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
+
+    private static readonly string[] _bars = ["new-alerts", "remediated", "dismissed"];
+
+    /// <summary>Gets or sets the report whose tiles name and colour the series.</summary>
+    [Parameter]
+    [EditorRequired]
+    public ActivityReport Report { get; set; } = default!;
+
+    /// <summary>Gets or sets the report's timeline.</summary>
+    [Parameter]
+    [EditorRequired]
+    public ActivityTimeline Timeline { get; set; } = default!;
+
+    private bool Hourly => Report.Period.Kind is PeriodKind.Today or PeriodKind.Yesterday;
+
+    private string LabelOf(string key) => Report.Tiles.Single(t => t.Key == key).Label;
+
+    private string Payload() => JsonSerializer.Serialize(
+        new
+        {
+            Labels = Timeline.Labels,
+            BarAxis = Hourly ? "per hour" : "per day",
+            LineAxis = "running net",
+            Bars = _bars.Select(k => new { Key = k, Label = LabelOf(k), Values = Timeline.Series[k] }),
+            Line = new { Key = Line, Label = LabelOf(Line), Values = Timeline.Series[Line] },
+        },
+        _json);
+
+    private string Description() =>
+        $"{LabelOf("new-alerts")}, {LabelOf("remediated")} and {LabelOf("dismissed")} {(Hourly ? "per hour" : "per day")}, with the running {LabelOf(Line)}, over {Report.Period.Label}.";
+}

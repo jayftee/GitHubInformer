@@ -1,0 +1,29 @@
+[
+  {
+    "number": 24,
+    "created_at": "2026-12-02T10:00:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/24",
+    "state": "open",
+    "rule": { "id": "cs/command-line-injection", "severity": "error", "security_severity_level": "critical", "description": "Uncontrolled command line", "name": "cs/command-line-injection" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" },
+    "most_recent_instance": { "ref": "refs/heads/main", "state": "open", "location": { "path": "src/Run.cs", "start_line": 40 } }
+  },
+  {
+    "number": 25,
+    "created_at": "2026-12-03T10:00:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/25",
+    "state": "open",
+    "rule": { "id": "cs/missed-readonly-modifier", "severity": "warning", "security_severity_level": null, "description": "Missed 'readonly' opportunity", "name": "cs/missed-readonly-modifier" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" },
+    "most_recent_instance": { "ref": "refs/heads/main", "state": "open", "location": { "path": "src/Run.cs", "start_line": 8 } }
+  },
+  {
+    "number": 26,
+    "created_at": "2026-12-04T10:00:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/26",
+    "state": "open",
+    "rule": { "id": "custom/unrated", "severity": "none", "security_severity_level": null, "description": "Finding from a tool that rates nothing", "name": "custom/unrated" },
+    "tool": { "name": "ThirdPartyScanner", "guid": null, "version": "1.0" },
+    "most_recent_instance": { "ref": "refs/heads/main", "state": "open", "location": { "path": "README.md", "start_line": 1 } }
+  }
+]

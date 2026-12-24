@@ -1,0 +1,20 @@
+[
+  {
+    "number": 3,
+    "state": "open",
+    "html_url": "https://github.com/OrgRootName/repo35/security/dependabot/3",
+    "created_at": "2026-06-15T08:00:00Z",
+    "dependency": { "package": { "ecosystem": "pip", "name": "requests" }, "manifest_path": "requirements.txt" },
+    "security_advisory": { "ghsa_id": "GHSA-aaaa-aaaa-aaaa", "cve_id": "CVE-2026-0003", "summary": "Proxy-Authorization header leak in requests", "severity": "medium" },
+    "security_vulnerability": { "package": { "ecosystem": "pip", "name": "requests" }, "severity": "medium" }
+  },
+  {
+    "number": 2,
+    "state": "open",
+    "html_url": "https://github.com/OrgRootName/repo35/security/dependabot/2",
+    "created_at": "2026-05-20T08:00:00Z",
+    "dependency": { "package": { "ecosystem": "npm", "name": "minimist" }, "manifest_path": "package-lock.json" },
+    "security_advisory": { "ghsa_id": "GHSA-bbbb-bbbb-bbbb", "cve_id": null, "summary": "ReDoS in minimist", "severity": "low", "classification": "general" },
+    "security_vulnerability": { "package": { "ecosystem": "npm", "name": "minimist" }, "severity": "low" }
+  }
+]

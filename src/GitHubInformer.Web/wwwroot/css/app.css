@@ -1,0 +1,213 @@
+/*
+ * The override layer that maps the Organization tokens (org-theme.css) onto
+ * Bootstrap 5.3.3 (vendored, MIT, left untouched in lib/bootstrap). Only Bootstrap's own CSS custom
+ * properties and a few component states are redefined here, so Bootstrap's buttons, forms,
+ * pagination and cards pick up the Organization palette, pill shapes and light/dark themes.
+ */
+
+@font-face {
+  font-family: 'Acumin Pro Variable';
+  src: url('../fonts/AcuminPro-Variable.woff2') format('woff2'),
+       url('../fonts/AcuminPro-Variable.woff') format('woff'),
+       url('../fonts/AcuminPro-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Montserrat Wordmark';
+  src: url('../fonts/montserrat-800-latin.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- Map Organization tokens onto Bootstrap's own CSS variables ---- */
+:root {
+  --bs-font-sans-serif: var(--org-font-family-sans);
+  --bs-body-font-family: var(--bs-font-sans-serif);
+  --bs-body-bg: var(--ui-surface);
+  --bs-body-color: var(--ui-text);
+  --bs-secondary-color: var(--ui-muted);
+  --bs-border-color: var(--ui-border);
+  --bs-primary: var(--ui-accent);
+  --bs-link-color: var(--ui-accent);
+  --bs-link-hover-color: var(--org-color-interactive-hover);
+  --bs-border-radius: 10px;
+  --bs-border-radius-pill: 9999px;
+
+  /*
+   * Buttons intentionally use one fixed brand blue in BOTH light and dark
+   * mode (the dark theme's accent), not --ui-accent, which varies by
+   * theme. The light-mode accent (#006dcc) read as too dark for a button
+   * fill; reusing the dark-theme accent keeps it lighter and consistent
+   * everywhere, in both themes. The hover color is Bootstrap's own default
+   * primary-hover blue (#0b5ed7) - restored after an intermediate attempt
+   * paired it with the lighter dark-theme hover tint instead, which read as
+   * too washed out for a hover state; white hover text pairs with this
+   * darker blue since the resting state's dark text wouldn't have enough
+   * contrast against it.
+   */
+  --ui-button-bg: #6b9fc9;
+  --ui-button-hover-bg: #0b5ed7;
+  --ui-button-text: #1e1e1e;
+  --ui-button-hover-text: #ffffff;
+}
+
+body {
+  font-family: var(--bs-font-sans-serif);
+  background: var(--ui-alt);
+  color: var(--ui-text);
+}
+
+/*
+ * One consistent hyperlink style everywhere: regular weight, --ui-accent
+ * (the same blue the breadcrumb's "Home" link already used), no underline
+ * at rest, underline plus the same blue as a button's hover on :hover. This
+ * replaces several different ad-hoc link treatments found across the
+ * prototype (a bold never-underlined header link, black footer links that
+ * only changed color on hover, etc).
+ */
+a {
+  color: var(--ui-accent);
+  text-decoration: none;
+  font-weight: 400;
+}
+a:hover {
+  color: var(--ui-button-hover-bg);
+  text-decoration: underline;
+}
+
+/* ---- Pill-shaped controls (buttons/fields), matching the prototype look ----
+ * Bootstrap's shipped CSS bakes its own hover/active/focus colors in at
+ * build time (not derived from the --bs-primary variable at runtime), so
+ * overriding --bs-primary alone leaves every button's hover state on
+ * Bootstrap's original blue/gray regardless of theme - verified by
+ * comparing computed hover colors in both themes (identical, and not ours).
+ * Every state is set explicitly below instead of relying on Bootstrap's
+ * internal shade calculations, so color and hover stay the same for every
+ * button on the site. */
+.btn {
+  border-radius: 9999px;
+  font-weight: 600;
+  padding-inline: 1rem;
+}
+.btn-primary,
+.btn-primary:visited {
+  background-color: var(--ui-button-bg);
+  border-color: var(--ui-button-bg);
+  color: var(--ui-button-text);
+}
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-primary.active {
+  background-color: var(--ui-button-hover-bg);
+  border-color: var(--ui-button-hover-bg);
+  color: var(--ui-button-hover-text);
+}
+.btn-outline-secondary {
+  background-color: transparent;
+  border-color: var(--ui-button-bg);
+  color: var(--ui-button-bg);
+}
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:active,
+.btn-outline-secondary.active {
+  background-color: var(--ui-button-hover-bg);
+  border-color: var(--ui-button-hover-bg);
+  color: var(--ui-button-hover-text);
+}
+.form-control,
+.form-select {
+  border-radius: 9999px;
+  border-color: var(--ui-strong);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.form-control::placeholder { color: var(--ui-muted); }
+textarea.form-control { border-radius: 1rem; }
+
+/* ---- Fixed header / footer shell (50px / 45px, matches OnePrototypeView) ---- */
+:root { --app-header-height: 50px; --app-footer-height: 45px; }
+html, body { height: 100%; }
+body { margin: 0; }
+.app-shell { position: fixed; inset: 0; overflow: hidden; display: flex; flex-direction: column; }
+.app-header {
+  min-height: var(--app-header-height);
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.4rem 1rem;
+  gap: 0.75rem 1.5rem;
+  flex: 0 0 auto;
+  z-index: 20;
+}
+.app-scroll { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; background: var(--ui-alt); }
+.app-main { flex: 1 0 auto; }
+.app-footer {
+  height: var(--app-footer-height);
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  gap: 2rem;
+  font-size: 14px;
+  flex: 0 0 auto;
+  z-index: 20;
+}
+.app-footer a[aria-current="page"] { color: var(--ui-accent); text-decoration: none; cursor: default; }
+
+.app-wordmark { font-family: 'Montserrat Wordmark', var(--bs-font-sans-serif); color: var(--ui-title); font-size: 20px; }
+
+/* ---- Round header and footer buttons: theme toggle, enter and exit TV mode ---- */
+.app-theme-toggle, .app-header-btn {
+  width: 32px; height: 32px; border-radius: 9999px;
+  background: var(--ui-alt); color: var(--ui-text);
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none;
+  flex: 0 0 auto;
+}
+.app-header-btn:hover { color: var(--ui-text); }
+/* The exit button is the enter button's TV, crossed out by a thicker line in the alarm colour. */
+.tv-exit .tv-exit-slash { stroke: var(--sig-alarm); stroke-width: 3; }
+
+/* ---- Breadcrumb: Home > current page, so users can always navigate back ---- */
+.app-breadcrumb {
+  flex: 0 0 auto;
+  padding: 0.5rem 1rem;
+  font-size: 13px;
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.app-breadcrumb [aria-current="page"] { color: var(--ui-muted); }
+
+/* ---- Requests table: keep dates on one line, table already scrolls horizontally ---- */
+.table th, .table td { white-space: nowrap; }
+
+/*
+ * Acumin Pro Variable's automatic font-weight -> "wght" axis mapping doesn't
+ * land where expected: font-weight:400 (normal) renders almost as heavy as
+ * bold text (verified: identical appearance whether left to the automatic
+ * mapping or given an explicit 'wght' 400; only an explicit lower value
+ * looks visibly "regular"). Scoped to data cells only (not .table th, which
+ * is correctly bold already) to avoid also softening real bold/heading text
+ * elsewhere, which inherits this property rather than recomputing it from
+ * font-weight.
+ */
+.table td { font-variation-settings: 'wght' 300; }
+
+/* ---- Pagination: same brand blue/hover family as buttons and links ---- */
+.pagination .page-link { color: var(--ui-button-bg); border-color: var(--ui-border); }
+.pagination .page-link:hover { background: var(--ui-button-hover-bg); border-color: var(--ui-button-hover-bg); color: var(--ui-button-hover-text); }
+.pagination .page-item.active .page-link { background: var(--ui-button-bg); border-color: var(--ui-button-bg); color: var(--ui-button-text); }
+.pagination .page-item.active .page-link:hover { background: var(--ui-button-hover-bg); border-color: var(--ui-button-hover-bg); color: var(--ui-button-hover-text); }
+.pagination .page-item.disabled .page-link { color: var(--ui-muted); }

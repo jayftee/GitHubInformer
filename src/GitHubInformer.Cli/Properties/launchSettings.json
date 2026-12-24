@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "snapshot": {
+      "commandName": "Project",
+      "commandLineArgs": "snapshot",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    },
+    "snapshot --json": {
+      "commandName": "Project",
+      "commandLineArgs": "snapshot --json",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

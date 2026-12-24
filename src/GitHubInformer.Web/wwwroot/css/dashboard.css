@@ -1,0 +1,226 @@
+/*
+ * GitHub Informer dashboard styles, layered on org-theme.css + app.css (the visual reference app).
+ * Every colour that carries meaning (severity, signal, delta) is a CSS variable defined per theme here,
+ * so pages and charts read them instead of hard-coding colours.
+ * The banner's orange and teal are logo-only: never reuse them below.
+ */
+
+/* ---- Severity, signal and delta colours, tuned per theme ---- */
+:root {
+  --sev-critical: #b3261e;
+  --sev-high: #d9480f;
+  --sev-medium: #b08900;
+  --sev-low: #6f6f6f;
+  --sev-error: #7b2cbf;
+  --sig-neutral: #5f6a72;
+  --sig-alarm: #c1121f;
+  /* KPI family colours: a tile's border and sparkline, and its line on the Overview trend. */
+  --fam-malware: #d55e00;
+  --fam-secrets: #c2368f;
+  --fam-dependabot: #0072b2;
+  --fam-code-quality: #009e73;
+  --fam-open-prs: var(--sig-neutral);
+  /* Activity tile colours: a tile's border and sparkline, and its series on the Activity flow chart. */
+  --fam-remediated: #2e7d32;
+  --fam-dismissed: #b08900;
+  --fam-prs-merged: #8250df;
+  --fam-new-alerts: #d1242f;
+  --fam-net-change: #3949ab;
+  --delta-bad: #c62828;
+  --delta-good: #2e7d32;
+  --delta-flat: var(--ui-muted);
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+  /* Heatmap colours, built on the theme's severity colours above (issue 45). */
+  --heat-deepest-red: var(--sev-critical);
+  --heat-deepest-orange: var(--sev-high);
+  --heat-pale-orange: color-mix(in srgb, var(--sev-high) 30%, var(--ui-alt));
+}
+
+:root[data-theme="dark"] {
+  --sev-critical: #ff6b6b;
+  --sev-high: #ffa94d;
+  --sev-medium: #ffd43b;
+  --sev-low: #adb5bd;
+  --sev-error: #c39bff;
+  --sig-neutral: #9aa7b0;
+  --sig-alarm: #ff4d5e;
+  --fam-malware: #ff8c42;
+  --fam-secrets: #f08cc8;
+  --fam-dependabot: #56b4e9;
+  --fam-code-quality: #3fd0a4;
+  --fam-open-prs: var(--sig-neutral);
+  --fam-remediated: #81c784;
+  --fam-dismissed: #ffd43b;
+  --fam-prs-merged: #c297ff;
+  --fam-new-alerts: #ff7b72;
+  --fam-net-change: #8c9eff;
+  --delta-bad: #ff8a80;
+  --delta-good: #81c784;
+  --panel-shadow: none;
+}
+
+/* ---- Shell: banner logo (square icon on narrow screens) ---- */
+.app-logo { display: inline-flex; align-items: center; }
+.app-logo img { height: 40px; width: auto; display: block; }
+.app-header-account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+.app-header-nav { display: flex; gap: 1.25rem; font-weight: 600; }
+.app-header-nav a { color: var(--ui-text); text-decoration: none; padding: .25rem 0; border-bottom: 3px solid transparent; }
+.app-header-nav a:hover { border-bottom-color: var(--ui-border); }
+.app-header-nav a[aria-current] { border-bottom-color: var(--ui-accent); }
+
+/* ---- Page layout ---- */
+h1:focus { outline: none; } /* Blazor's FocusOnNavigate focuses the page heading */
+.app-main { padding: 1rem 1.25rem 1.5rem; }
+.page-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.page-head .repo-filter { margin-left: auto; }
+.page-title-group { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 2rem; }
+.page-head .last-harvested { margin: 0; }
+.page-title { font-size: 1.5rem; font-weight: 700; color: var(--ui-title); margin: 0; }
+.panel { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 10px; padding: .75rem 1rem; margin-bottom: 1rem; box-shadow: var(--panel-shadow); }
+.panel-title { font-size: 1rem; font-weight: 700; margin: 0 0 .5rem; }
+
+/* ---- KPI tiles: family-coloured border, big number, breakdown line ----
+ * Grid areas leave room for the delta (top right) and a sparkline (bottom). */
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.kpi {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "label delta" "value value" "break break" "spark spark";
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-left: 6px solid var(--fam, var(--sig-neutral));
+  border-radius: 10px;
+  padding: .6rem .8rem;
+  color: var(--ui-text);
+  text-decoration: none !important;
+  box-shadow: var(--panel-shadow);
+}
+a.kpi:hover { border-color: var(--ui-accent); border-left-color: var(--fam, var(--sig-neutral)); color: var(--ui-text); }
+.kpi-label { grid-area: label; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+.kpi-value { grid-area: value; font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
+.kpi-delta { grid-area: delta; font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.kpi-breakdown { grid-area: break; font-size: .8rem; color: var(--ui-muted); }
+.kpi .spark { grid-area: spark; height: 36px; margin-top: .25rem; }
+
+.fam-dependabot { --fam: var(--fam-dependabot); }
+.fam-malware { --fam: var(--fam-malware); }
+.fam-code-quality { --fam: var(--fam-code-quality); }
+.fam-secrets { --fam: var(--fam-secrets); }
+.fam-open-prs { --fam: var(--fam-open-prs); }
+.fam-remediated { --fam: var(--fam-remediated); }
+.fam-dismissed { --fam: var(--fam-dismissed); }
+.fam-prs-merged { --fam: var(--fam-prs-merged); }
+.fam-new-alerts { --fam: var(--fam-new-alerts); }
+.fam-net-change { --fam: var(--fam-net-change); }
+/* Net change keeps its own border; its number turns green when the open alerts shrank, red when they grew. */
+.kpi.kpi-shrinking .kpi-value { color: var(--delta-good); }
+.kpi.kpi-growing .kpi-value { color: var(--delta-bad); }
+
+.kpi-delta--worse { color: var(--delta-bad); }
+.kpi-delta--better { color: var(--delta-good); }
+.kpi-delta--neutral, .kpi-delta--unchanged { color: var(--delta-flat); }
+
+/* ---- TV mode (display=tv): header controls hidden in markup; larger text for reading across a room ---- */
+html:has(.app-shell.tv) { font-size: 125%; }
+.tv .kpi-value { font-size: 3.4rem; }
+.tv .kpi-label, .tv .kpi-breakdown { font-size: .95rem; }
+.tv .kpi-delta { font-size: 1.15rem; }
+.tv .freshness, .tv .last-harvested { font-size: 1rem; }
+.tv .chart.trend { height: 340px; }
+
+/* ---- Charts (drawn by js/dashboard.js from server-embedded JSON) ---- */
+.chart.trend { height: 260px; }
+.chart-empty { color: var(--ui-muted); margin: 0; }
+
+/* ---- "What is opened" heatmap (HTML table): each column mixes its own colour into the panel background at --pct, set per
+ * cell by the server: 100% for any non-zero count in a flat column, 18-100% relative to the column maximum in a scaled one. ---- */
+.heatmap-wrap { overflow-x: auto; }
+.heatmap { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: .9rem; }
+.heatmap th { font-weight: 600; text-align: center; font-size: .78rem; color: var(--ui-muted); padding: .2rem .4rem; white-space: nowrap; }
+.heatmap thead th:not(.repo) { white-space: pre; } /* honour the \n in two-line column headings */
+.heatmap th.repo { text-align: left; color: var(--ui-text); font-size: .88rem; }
+.heatmap td { text-align: center; border-radius: 6px; min-width: 70px; background: color-mix(in srgb, var(--cell, var(--sig-neutral)) var(--pct, 0%), var(--ui-alt)); }
+.heatmap td a { display: block; padding: .3rem; color: var(--ui-text); font-weight: 700; text-decoration: none; }
+.heatmap td a:hover { text-decoration: underline; }
+.heatmap td.zero a { color: var(--ui-muted); font-weight: 400; }
+.heatmap td.na { color: var(--ui-muted); padding: .3rem; background: repeating-linear-gradient(45deg, var(--ui-alt) 0 4px, var(--ui-surface) 4px 8px); }
+.heatmap td.heat-strong a { color: var(--cell-text, #fff); }
+:root[data-theme="dark"] .heatmap td.heat-strong a { color: var(--cell-text, #1e1e1e); }
+/* Flat: one colour for any non-zero count. --cell-text keeps the count readable on the lighter colours. */
+.heat-col-malware, .heat-col-secrets, .heat-col-vuln-critical, .heat-col-code-quality-critical { --cell: var(--heat-deepest-red); }
+.heat-col-code-quality-warning, .heat-col-code-quality-note { --cell: var(--heat-pale-orange); --cell-text: var(--ui-text); }
+.heat-col-open-prs-aigarage { --cell: crimson; }
+.heat-col-open-prs-dependabot { --cell: mediumslateblue; }
+.heat-col-open-prs-otherautomation { --cell: sandybrown; --cell-text: #1e1e1e; }
+.heat-col-open-prs-human { --cell: darkseagreen; --cell-text: #1e1e1e; }
+/* Scaled: deepest orange fading to pale orange as the count drops. */
+.heat-col-vuln-high, .heat-col-vuln-medium, .heat-col-vuln-low,
+.heat-col-code-quality-high, .heat-col-code-quality-medium, .heat-col-code-quality-low, .heat-col-code-quality-error { --cell: var(--heat-deepest-orange); }
+.tv .heatmap { font-size: 1rem; }
+
+/* ---- Freshness line ---- */
+.last-harvested { font-size: .85rem; color: var(--ui-muted); }
+.last-harvested strong { color: var(--ui-text); }
+.last-harvested--stale strong { color: var(--sev-medium); font-weight: 600; }
+.freshness { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-size: .85rem; color: var(--ui-muted); padding: .4rem .2rem; }
+.freshness strong { color: var(--ui-text); }
+.freshness-coverage, .freshness-repos { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.freshness-item { padding: 0 .35rem; border: 1px solid var(--ui-border, currentColor); border-radius: .25rem; }
+.freshness-item--nodata { border-style: dashed; }
+.freshness--stale .freshness-warning { color: var(--sev-medium); font-weight: 600; }
+.freshness-errors { font-size: .8rem; color: var(--ui-muted); margin: 0 .2rem .4rem; padding-left: 1.2rem; }
+
+/* ---- Activity page: Period Selector, kept-since note, per-repo table and feed ---- */
+.page-head .period-filter + .repo-filter { margin-left: 0; }
+.period-filter-panel { width: 200px; }
+.period-filter-panel fieldset { margin: 0; }
+.kept-since-note { font-size: .9rem; color: var(--sev-medium); font-weight: 600; margin: 0 0 .75rem; }
+/* The per-repo table reads like the Overview heatmap: same header font, colour and two-line headings, same cell font, centred. */
+.activity-table { font-size: .9rem; }
+.activity-table thead th { font-weight: 600; text-align: center; vertical-align: bottom; font-size: .78rem; color: var(--ui-muted); padding: .2rem .4rem; white-space: pre; }
+.activity-table thead th.activity-group { color: var(--ui-text); font-size: .85rem; font-weight: 700; border-bottom: 2px solid var(--ui-border); }
+.activity-table th.repo { text-align: left; color: var(--ui-text); font-size: .88rem; font-weight: 600; }
+.activity-table td { text-align: center; font-variation-settings: normal; }
+.activity-table td a { color: var(--ui-text); font-weight: 700; text-decoration: none; }
+.activity-table td a:hover { text-decoration: underline; }
+.activity-table th.activity-total, .activity-table td.activity-total { font-weight: 700; }
+.activity-table .activity-group-start, .activity-table thead th.activity-group { border-left: 1px solid var(--ui-border); }
+.activity-table .activity-totals th, .activity-table .activity-totals td { font-weight: 700; border-top: 2px solid var(--ui-strong); }
+.activity-zero { color: var(--ui-muted); }
+.lvl-pill.lvl-dependabot { background: mediumslateblue; }
+.lvl-pill.lvl-aigarage { background: crimson; }
+.lvl-pill.lvl-otherautomation { background: sandybrown; color: #1e1e1e; }
+.lvl-pill.lvl-human { background: darkseagreen; color: #1e1e1e; }
+.activity-comment { display: block; color: var(--ui-muted); }
+.activity-flag { display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 9999px; padding: .05rem .5rem; color: #fff; background: var(--delta-bad); }
+.activity-feed tr.activity-no-comment > td { background: color-mix(in srgb, var(--delta-bad) 8%, transparent); }
+:root[data-theme="dark"] .activity-flag { color: #1e1e1e; }
+
+@media (max-width: 1100px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- Repo filter: a GET form in a <details>, so it works with no JavaScript ---- */
+.repo-filter { position: relative; }
+.repo-filter > summary { list-style: none; cursor: pointer; border: 1px solid var(--ui-strong); border-radius: 9999px; padding: .3rem 1rem; background: var(--ui-surface); }
+.repo-filter > summary::-webkit-details-marker { display: none; }
+.repo-filter > summary::after { content: " ▾"; }
+.repo-filter-panel { position: absolute; right: 0; z-index: 30; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 10px; padding: .75rem; width: 320px; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
+.repo-filter-list { max-height: 320px; overflow-y: auto; }
+
+/* ---- Drill-down (/alerts) ---- */
+.family-tabs { margin-bottom: 1rem; gap: .25rem; }
+.family-tabs .nav-link { border-radius: 9999px; color: var(--ui-text); }
+.family-tabs .nav-link.active { background: var(--ui-button-bg, var(--ui-accent)); color: var(--ui-button-text, var(--ui-on-accent)); }
+.drill-table td.na { color: var(--ui-muted); font-style: italic; }
+.is-stale th.repo { font-style: italic; }
+.stale-dot { color: var(--sev-medium); font-size: .7rem; vertical-align: middle; }
+.lvl-pill { display: inline-block; min-width: 64px; text-align: center; font-size: .75rem; font-weight: 700; border-radius: 9999px; padding: .05rem .5rem; color: #fff; background: var(--sig-neutral); }
+.lvl-pill.lvl-critical { background: var(--sev-critical); }
+.lvl-pill.lvl-high { background: var(--sev-high); }
+.lvl-pill.lvl-medium { background: var(--sev-medium); color: #1e1e1e; }
+.lvl-pill.lvl-low { background: var(--sev-low); }
+.lvl-pill.lvl-error { background: var(--sev-error); }
+.lvl-pill.lvl-warning { background: var(--sev-medium); color: #1e1e1e; }
+.lvl-pill.lvl-note { background: var(--sev-low); }
+:root[data-theme="dark"] .lvl-pill { color: #1e1e1e; }

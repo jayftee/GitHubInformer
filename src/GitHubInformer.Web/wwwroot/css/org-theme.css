@@ -1,0 +1,59 @@
+/* ---- Organization tokens: light theme (default) ---- */
+:root {
+  --org-font-family-sans: 'Acumin Pro Variable', helvetica-neue, arial, sans-serif;
+
+  --org-color-greyscale-white: #ffffff;
+  --org-color-greyscale-100: #f2f0f0;
+  --org-color-greyscale-200: #cdcdcd;
+  --org-color-greyscale-600: #6f6f6f;
+  --org-color-greyscale-black: #000000;
+
+  --org-color-text-default: var(--org-color-greyscale-black);
+  --org-color-text-secondary: var(--org-color-greyscale-600);
+
+  --org-color-interactive-default: #006dcc;
+  --org-color-interactive-hover: #045092;
+  --org-color-brand-default: #0081a2;
+}
+
+/* ---- Organization tokens: dark theme ---- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --org-color-greyscale-white: #1e1e1e;
+  --org-color-greyscale-100: #2a2a2a;
+  --org-color-greyscale-200: #3d3d3d;
+  --org-color-greyscale-600: #999999;
+  --org-color-greyscale-black: #d4d4d4;
+
+  --org-color-interactive-default: #6b9fc9;
+  --org-color-interactive-hover: #85b5d8;
+  --org-color-brand-default: #6bc9b8;
+}
+
+/* ---- Theme roles (what the pages use) ---- */
+:root {
+  --ui-surface: var(--org-color-greyscale-white);
+  --ui-alt: var(--org-color-greyscale-100);
+  --ui-border: var(--org-color-greyscale-200);
+  --ui-strong: var(--org-color-greyscale-600);
+  --ui-text: var(--org-color-text-default);
+  --ui-muted: var(--org-color-text-secondary);
+  --ui-accent: var(--org-color-interactive-default);
+  --ui-on-accent: var(--org-color-greyscale-white);
+
+  --ui-wordmark: #5f6a72;
+  --ui-sky: #00aad2;
+
+  /* Page titles and the wordmark: the dark navy of the shield logo */
+  --ui-title: #012656;
+}
+
+:root[data-theme="dark"] {
+  --ui-wordmark: #ffffff;
+  --ui-title: var(--ui-text);
+}
+
+html {
+  background: var(--ui-surface);
+}

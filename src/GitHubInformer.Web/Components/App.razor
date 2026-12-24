@@ -1,0 +1,38 @@
+@using Microsoft.Extensions.Options
+@inject IOptions<DashboardSettings> Dashboard
+@inject NavigationManager Navigation
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @* The app's own path (e.g. "/GitHubInformer/" when IIS mounts it as an application, "/" at a site root), so every
+       relative asset and link resolves under it. Path only: the scheme and host stay whatever the browser used. *@
+    <base href="@(new Uri(Navigation.BaseUri).AbsolutePath)" />
+    <ResourcePreloader />
+    <link rel="icon" type="image/png" sizes="32x32" href="@Assets["images/favicon-32.png"]" />
+    <link rel="icon" type="image/png" sizes="16x16" href="@Assets["images/favicon-16.png"]" />
+    <link rel="apple-touch-icon" sizes="180x180" href="@Assets["images/apple-touch-icon.png"]" />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["css/org-theme.css"]" />
+    <link rel="stylesheet" href="@Assets["css/app.css"]" />
+    <link rel="stylesheet" href="@Assets["css/dashboard.css"]" />
+    <link rel="stylesheet" href="@Assets["GitHubInformer.Web.styles.css"]" />
+    <script src="@Assets["js/theme.js"]"></script>
+    <ImportMap />
+    <HeadOutlet />
+</head>
+
+<body data-autoreload-minutes="@Dashboard.Value.AutoReloadIntervalMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+    <Routes />
+    <script src="@Assets["lib/echarts/echarts.min.js"]"></script>
+    <script src="@Assets["js/dashboard.js"]"></script>
+    <script src="@Assets["js/autoreload.js"]"></script>
+    <script src="@Assets["js/tvmode.js"]"></script>
+    <script src="@Assets["js/repofilter.js"]"></script>
+    <script src="@Assets["js/autosubmit.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>

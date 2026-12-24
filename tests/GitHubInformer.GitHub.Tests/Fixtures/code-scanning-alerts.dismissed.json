@@ -1,0 +1,30 @@
+[
+  {
+    "number": 33,
+    "created_at": "2026-12-05T09:00:00Z",
+    "updated_at": "2026-12-20T16:00:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/33",
+    "state": "dismissed",
+    "fixed_at": null,
+    "dismissed_by": { "login": "jdoe_org", "id": 1, "type": "User" },
+    "dismissed_at": "2026-12-20T16:00:00Z",
+    "dismissed_reason": "won't fix",
+    "dismissed_comment": "Legacy module, retired in Q1.",
+    "rule": { "id": "cs/command-line-injection", "severity": "error", "security_severity_level": "critical", "description": "Uncontrolled command line", "name": "cs/command-line-injection" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" }
+  },
+  {
+    "number": 32,
+    "created_at": "2026-12-06T09:00:00Z",
+    "updated_at": "2026-12-19T11:00:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/32",
+    "state": "dismissed",
+    "fixed_at": null,
+    "dismissed_by": { "login": "asmith_org", "id": 2, "type": "User" },
+    "dismissed_at": "2026-12-19T11:00:00Z",
+    "dismissed_reason": "false positive",
+    "dismissed_comment": "  ",
+    "rule": { "id": "cs/useless-assignment", "severity": "note", "security_severity_level": null, "description": "Useless assignment to local variable", "name": "cs/useless-assignment" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" }
+  }
+]

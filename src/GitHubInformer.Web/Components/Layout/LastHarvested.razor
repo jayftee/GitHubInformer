@@ -1,0 +1,24 @@
+﻿@using System.Globalization
+@using GitHubInformer.Core
+
+<p class="last-harvested @(Counts.IsStale ? "last-harvested--stale" : null)">
+    <span>
+        Last harvested:
+        @if (Counts.LastHarvestedAt is { } lastHarvestedAt)
+        {
+            <strong><time datetime="@lastHarvestedAt.ToString("O", CultureInfo.InvariantCulture)">@HarvestTime.Format(lastHarvestedAt, TimeZoneInfo.Local)</time></strong>
+            @(" ")<abbr title="@HarvestTime.ZoneName(lastHarvestedAt, TimeZoneInfo.Local)">@HarvestTime.ZoneAbbreviation(lastHarvestedAt, TimeZoneInfo.Local)</abbr>
+        }
+        else
+        {
+            <strong>never</strong>
+        }
+    </span>
+</p>
+
+@code {
+    /// <summary>Gets or sets the Snapshot counts whose last Harvest time is shown.</summary>
+    [Parameter]
+    [EditorRequired]
+    public SnapshotCounts Counts { get; set; } = default!;
+}

@@ -1,0 +1,84 @@
+﻿@page "/"
+@using System.Globalization
+@using GitHubInformer.Core
+@inject ISnapshotStore SnapshotStore
+@inject Microsoft.Extensions.Options.IOptions<SharedSettings> Settings
+@inject TimeProvider Clock
+
+<PageTitle>GitHub Informer</PageTitle>
+
+<div class="page-head">
+    <div class="page-title-group">
+        <h1 class="page-title">Overview</h1>
+        <LastHarvested Counts="@_counts" />
+    </div>
+    <RepoFilterForm />
+    <ExportButton />
+</div>
+
+<section class="tiles" aria-label="Headline figures">
+    <KpiTile Family="@Signal.Malware.Key" Href="@Query.DrillDownHref(Signal.Malware)" Label="Malware" Value="@_snapshot?.Total(Signal.Malware)" Breakdown="Only npm dependencies">
+        <DeltaBadge Delta="@_history?.DeltaSinceYesterday(Signal.Malware.Includes)" Tone="DeltaTone.Alert" />
+        <Sparkline Series="@_history?.Series(TrendDays, Signal.Malware.Includes)" />
+    </KpiTile>
+    <KpiTile Family="@Signal.Secrets.Key" Href="@Query.DrillDownHref(Signal.Secrets)" Label="Secrets" Value="@_snapshot?.Total(Signal.Secrets)" Breakdown="Provider tokens + generic secrets">
+        <DeltaBadge Delta="@_history?.DeltaSinceYesterday(Signal.Secrets.Includes)" Tone="DeltaTone.Alert" />
+        <Sparkline Series="@_history?.Series(TrendDays, Signal.Secrets.Includes)" />
+    </KpiTile>
+    <KpiTile Family="@Signal.Dependabot.Key" Href="@Query.DrillDownHref(Signal.Dependabot)" Label="Vulnerability" Value="@_snapshot?.Total(Signal.Dependabot)"
+             Breakdown="@_snapshot?.Breakdown(Signal.Dependabot)">
+        <DeltaBadge Delta="@_history?.DeltaSinceYesterday(Signal.Dependabot.Includes)" Tone="DeltaTone.Alert" />
+        <Sparkline Series="@_history?.Series(TrendDays, Signal.Dependabot.Includes)" />
+    </KpiTile>
+    <KpiTile Family="@Signal.CodeQuality.Key" Href="@Query.DrillDownHref(Signal.CodeQuality)" Label="Code Quality" Value="@_snapshot?.Total(Signal.CodeQuality)"
+             Breakdown="@_snapshot?.Breakdown(Signal.CodeQuality)">
+        <DeltaBadge Delta="@_history?.DeltaSinceYesterday(Signal.CodeQuality.Includes)" Tone="DeltaTone.Alert" />
+        <Sparkline Series="@_history?.Series(TrendDays, Signal.CodeQuality.Includes)" />
+    </KpiTile>
+    <KpiTile Family="@Signal.OpenPrs.Key" Href="@Query.DrillDownHref(Signal.OpenPrs)" Label="Open PRs" Value="@_snapshot?.Total(Signal.OpenPrs)" Breakdown="@_snapshot?.Breakdown(Signal.OpenPrs)">
+        <DeltaBadge Delta="@_history?.DeltaSinceYesterday(Signal.OpenPrs.Includes)" Tone="DeltaTone.Neutral" />
+        <Sparkline Series="@_history?.Series(TrendDays, Signal.OpenPrs.Includes)" />
+    </KpiTile>
+</section>
+
+<section class="panel" aria-labelledby="heatmap-title">
+    <h2 id="heatmap-title" class="panel-title">What is opened</h2>
+    <RepoHeatmap Map="@_heatmap" />
+</section>
+
+<section class="panel" aria-labelledby="trend-title">
+    <h2 id="trend-title" class="panel-title">30-day trend</h2>
+    @if (_history is not null)
+    {
+        <TrendChart History="@_history" Days="@TrendDays" />
+    }
+</section>
+
+<FreshnessStrip Counts="@_counts" StaleWarningAfterMinutes="@Settings.Value.StaleWarningAfterMinutes" />
+
+@code {
+    // Spec: trends are the last 30 Daily Counts.
+    private const int TrendDays = 30;
+
+    private Snapshot? _snapshot;
+    private DailyCountHistory? _history;
+    private SnapshotCounts _counts = default!;
+    private Heatmap _heatmap = default!;
+
+    [CascadingParameter]
+    private DashboardQuery Query { get; set; } = new(RepoFilter.All);
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        var cancellationToken = HttpContext?.RequestAborted ?? CancellationToken.None;
+        var view = await SnapshotStore.ReadDashboardViewAsync(Query.Repos, cancellationToken).ConfigureAwait(true);
+        _snapshot = view.Snapshot;
+        _history = view.History;
+        _counts = SnapshotCounts.From(_snapshot, Settings.Value, Clock.GetUtcNow(), Query.Repos);
+        _heatmap = Heatmap.From(_counts);
+    }
+}

@@ -1,0 +1,58 @@
+{
+  "GitHub": {
+    "OrganizationUrl": "https://github.com/OrgRootName",
+    "WatchedRepos": [
+      "repo1",
+      "repo2",
+      "repo3",
+      "repo4",
+      "repo5",
+      "repo6",
+      "repo7",
+      "repo8",
+      "repo9",
+      "repo10",
+      "repo11",
+      "repo12",
+      "repo13",
+      "repo14",
+      "repo15",
+      "repo16",
+      "repo17",
+      "repo18",
+      "repo19",
+      "repo20",
+      "repo21",
+      "repo22",
+      "repo23",
+      "repo24",
+      "repo25",
+      "repo26",
+      "repo27",
+      "repo28",
+      "repo29",
+      "repo30",
+      "repo31",
+      "repo32",
+      "repo33",
+      "repo34",
+      "repo35",
+      "repo36",
+      "repo37",
+      "repo38"
+    ],
+    "PrAuthors": {
+      "Dependabot": [ "dependabot[bot]", "evergreen-for-dependabot[bot]" ],
+      "AiGarage": [ "security-vulnerability-review[bot]" ]
+    }
+  },
+  "HarvestIntervalMinutes": 10,
+  "StaleWarningAfterMinutes": 25,
+  "HistoryRetentionDays": 31,
+  "DatabasePath": "..\\data\\githubinformer.db",
+  "DashboardBaseUrl": "http://localhost:5284/",
+  "Email": {
+    "Sender": "github-informer@example.invalid",
+    "ReplyTo": ""
+  }
+}

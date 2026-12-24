@@ -1,0 +1,52 @@
+@*
+    The repo filter: a plain GET form of checkboxes, so the selection lands in the URL (repos, repeated)
+    and works with no JavaScript. Hidden inputs carry the rest of the current DashboardQuery.
+*@
+@using System.Globalization
+@using GitHubInformer.Core
+@using Microsoft.Extensions.Options
+@inject NavigationManager Navigation
+@inject IOptions<SharedSettings> Settings
+
+<details class="repo-filter">
+    <summary>Repos: @Label</summary>
+    <form method="get" action="@Path" class="repo-filter-panel">
+        @foreach (var (key, value) in Query.ToQuery().Where(p => p.Key != DashboardQuery.ReposKey))
+        {
+            <input type="hidden" name="@key" value="@value" />
+        }
+        <div class="repo-filter-list">
+            @foreach (var repo in WatchedRepos.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                <label class="form-check">
+                    <input class="form-check-input" type="checkbox" name="@DashboardQuery.ReposKey" value="@repo.Name" checked="@Query.Repos.Includes(repo)" />
+                    <span class="form-check-label">@repo.Name</span>
+                </label>
+            }
+        </div>
+        <div class="d-flex gap-2 mt-2">
+            <button class="btn btn-primary btn-sm" type="submit" data-repo-filter-apply>Apply</button>
+            @* Unticks every box in the browser (js/repofilter.js), so a few repos can be picked from scratch. *@
+            <button class="btn btn-outline-secondary btn-sm" type="button" data-repo-filter-clear>Clear</button>
+            <a class="btn btn-outline-secondary btn-sm" href="@((Query with { Repos = RepoFilter.All }).Href(Path))">All repos</a>
+        </div>
+    </form>
+</details>
+
+@code {
+    [CascadingParameter]
+    private DashboardQuery Query { get; set; } = new(RepoFilter.All);
+
+    private IEnumerable<WatchedRepo> WatchedRepos => Settings.Value.GitHub.ToWatchedRepos();
+
+    private string Label
+    {
+        get
+        {
+            var total = Settings.Value.GitHub.WatchedRepos.Count.ToString(CultureInfo.InvariantCulture);
+            return Query.Repos.IsAll ? $"All {total}" : $"{Query.Repos.Selected.Count.ToString(CultureInfo.InvariantCulture)} of {total}";
+        }
+    }
+
+    private string Path => new Uri(Navigation.Uri).AbsolutePath;
+}

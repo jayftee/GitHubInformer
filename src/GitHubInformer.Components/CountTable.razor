@@ -1,0 +1,93 @@
+@*
+    A drill-down's counts-by-repo table: one column per level, one row per Watched Repo, with a row total and each repo's
+    last-harvested time when the model asks for them. A row note such as "No data yet" or "not enabled"
+    replaces a row's counts.
+*@
+@using System.Globalization
+
+<table class="table table-sm drill-table">
+    <thead>
+        <tr>
+            <th scope="col"><span class="visually-hidden">Repo</span></th>
+            @foreach (var column in Model.Columns)
+            {
+                <th scope="col" class="text-end">@LinkOrText(column.Href, column.LevelLabel, column.Emphasized)</th>
+            }
+            @if (Model.ShowRowTotal)
+            {
+                <th scope="col" class="text-end">Total</th>
+            }
+            @if (Model.ShowLastHarvested)
+            {
+                <th scope="col">Last harvested</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            <tr class="@(row.State == RepoState.Stale ? "is-stale" : null)">
+                <th scope="row" class="repo">@row.Label</th>
+                @if (row.Note is not null)
+                {
+                    <td colspan="@(Model.Columns.Count + (Model.ShowRowTotal ? 1 : 0))" class="na">@row.Note</td>
+                }
+                else
+                {
+                    foreach (var cell in row.Cells)
+                    {
+                        <td class="text-end">@Model.FormatCount(cell.Count)</td>
+                    }
+
+                    @if (Model.ShowRowTotal)
+                    {
+                        <td class="text-end fw-semibold">@(row.RowTotal?.ToString("N0", CultureInfo.InvariantCulture))</td>
+                    }
+                }
+                @if (Model.ShowLastHarvested)
+                {
+                    <td class="small">
+                        @if (row.LastHarvestedAt is { } harvestedAt)
+                        {
+                            <time datetime="@harvestedAt.ToString("O", CultureInfo.InvariantCulture)">@FormatTime(harvestedAt)</time>
+                        }
+                        else
+                        {
+                            <span>never</span>
+                        }
+                        @if (row.State == RepoState.Stale)
+                        {
+                            <span class="stale-dot ms-1" aria-hidden="true">●</span> <span title="@row.StaleReason">stale</span>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    /// <summary>Gets or sets what the table shows.</summary>
+    [Parameter]
+    [EditorRequired]
+    public CountTableModel Model { get; set; } = default!;
+
+    /// <summary>Gets or sets the time zone times are shown in; the server's local time zone when not set.</summary>
+    [Parameter]
+    public TimeZoneInfo? TimeZone { get; set; }
+
+    private string FormatTime(DateTimeOffset time) =>
+        TimeZoneInfo.ConvertTime(time, TimeZone ?? TimeZoneInfo.Local).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+    private static RenderFragment LinkOrText(string? href, string text, bool emphasized) => __builder =>
+    {
+        if (href is null)
+        {
+            <text>@text</text>
+        }
+        else
+        {
+            <a href="@href" class="@(emphasized ? "fw-bold" : null)">@text</a>
+        }
+    };
+}

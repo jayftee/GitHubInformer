@@ -1,0 +1,111 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- The release version: shown in the dashboard footer and in publish.ps1's zip name. -->
+    <Version>1.5.0</Version>
+    <!--
+      Without this, IDE0xxx/IDE1xxx code-style diagnostics (e.g. IDE1006 naming rules) configured in
+      .editorconfig only ever appear as live IDE squiggles; `dotnet build` silently skips them.
+    -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!--
+      OOB Roslyn/NetAnalyzers ("CA" rules) ship inside the SDK already, but at a narrow
+      "recommended" severity subset by default — most CA rules never actually fire unless asked
+      for explicitly. AllEnabledByDefault + latest is the deliberately aggressive choice here: every
+      future project starts maximally noisy, and individual rules get suppressed above (in this file)
+      or via .editorconfig severities as they're found to be more noise than signal, not the other way
+      around. Note this isn't literally "all rules, no exceptions" even so — a handful stay excluded
+      even in AllEnabledByDefault mode (see https://github.com/dotnet/roslyn-analyzers/issues/4530).
+    -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+
+    <!--
+      Documentation is mandatory by default, repo-wide: every project that imports this file gets
+      GenerateDocumentationFile=true and SA1600/SA1601/SA1602 (elements/partial elements/enum items
+      must be documented) active and un-suppressed. SA1611/SA1615/etc. (doc-completeness checks for
+      any comment that *is* written) were already active before this and don't need touching — this
+      just adds the "every applicable member needs one at all" requirement on top. A project that
+      genuinely can't satisfy this opts out locally with GenerateDocumentationFile=false, not by
+      editing this file.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!--
+      SA1633/SA1636: file header requirements.
+      Permanent stance, not a bootstrap placeholder: this base doesn't mandate copyright file
+      headers — most modern .NET code doesn't use them. A project that needs them (company policy,
+      OSS license banner) should remove these two and fill in stylecop.json's documentationRules
+      locally, not by editing this shared file.
+
+      SA0001: XML comment analysis is disabled due to project configuration.
+      Kept suppressed as a safety net, though confirmed (via a full clean rebuild, not assumed) to
+      no longer actually fire anywhere in this repo. It exists for the case a future project sets
+      DocumentationMode to None some other way and would otherwise see it as noise.
+    -->
+    <NoWarn>$(NoWarn);SA0001</NoWarn>
+    <NoWarn>$(NoWarn);SA1633</NoWarn>
+    <NoWarn>$(NoWarn);SA1636</NoWarn>
+    <!--
+      SA1516: Elements should be separated by blank line.
+      Fires on nearly every file's using-directive block: this repo's own .editorconfig already
+      declares dotnet_separate_import_directive_groups = true, but no file has ever actually been
+      formatted to match it. Suppressed until a repo-wide reformat happens as its own pass.
+    -->
+    <NoWarn>$(NoWarn);SA1516</NoWarn>
+    <!--
+      SA1101: Prefix local calls with this.
+      Suppressed because the repository follows the .NET framework convention of omitting this.
+    -->
+    <NoWarn>$(NoWarn);SA1101</NoWarn>
+    <!--
+      SA1309: Field names should not begin with an underscore.
+      Suppressed because the repository follows the .NET framework convention for private fields.
+    -->
+    <NoWarn>$(NoWarn);SA1309</NoWarn>
+    <!--
+      CA1416: Validate platform compatibility.
+      Suppressed at bootstrap because a new project's target platform(s) usually aren't decided yet
+      at this point — CA1416 needs that decision to be meaningful. Turn this back on explicitly, in
+      the project that needs it, once the platform decision is actually made.
+    -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!--
+      CA1515: Types can be made internal.
+      Suppressed at bootstrap because a new project's public/internal API surface usually isn't
+      decided yet at this point either — CA1515 needs that decision to be meaningful. Turn this
+      back on explicitly, in the project that needs it, once the surface is actually decided.
+    -->
+    <NoWarn>$(NoWarn);CA1515</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <!--
+      This PackageReference applies to every project that imports this file, so the wiring below must
+      too: without it, StyleCop.Analyzers never discovers this repo-root stylecop.json in any project
+      and silently falls back to its classic defaults (e.g. usings *inside* the namespace) instead of
+      this repo's chosen settings. $(MSBuildThisFileDirectory) anchors the path to this file's own
+      location, so it resolves correctly regardless of which project imports it.
+    -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Link="stylecop.json" />
+
+    <!--
+      Async/threading naming and correctness rules (VSTHRDxxx) — e.g. VSTHRD200 "Use Async naming
+      convention", VSTHRD100 "Avoid async void". Analyzer-only; no settings file, tuned entirely via
+      dotnet_diagnostic.VSTHRDxxx.severity lines in .editorconfig, same as everything else here.
+    -->
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.7.23">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+  </ItemGroup>
+</Project>

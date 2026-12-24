@@ -1,0 +1,51 @@
+@*
+    The 30-day trend: one plain line per KPI (every Signal, in tile order), each the Signal's daily total, in the same
+    family colour as its tile. The server embeds the payload as JSON; js/dashboard.js draws it with ECharts.
+*@
+@using System.Globalization
+@using System.Text.Json
+@using GitHubInformer.Core
+
+@if (Lines.Count == 0 || Lines[0].Series.Days.Count == 0)
+{
+    <p class="chart-empty">No Daily Counts yet: the trend appears after the first successful Harvest.</p>
+}
+else
+{
+    <div class="chart trend" data-chart="trend" data-payload="@Payload()" role="img" aria-label="@Description()"></div>
+}
+
+@code {
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
+
+    /// <summary>Gets or sets the daily Counts the lines are drawn from, already narrowed to the repo filter.</summary>
+    [Parameter]
+    [EditorRequired]
+    public DailyCountHistory History { get; set; } = new([]);
+
+    /// <summary>Gets or sets how many days the trend spans, ending on the latest day.</summary>
+    [Parameter]
+    [EditorRequired]
+    public int Days { get; set; }
+
+    private IReadOnlyList<(Signal Signal, DailySeries Series)> Lines { get; set; } = [];
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        Lines = [.. Signal.All.Select(s => (s, History.Series(Days, s.Includes)))];
+
+    private string Payload() => JsonSerializer.Serialize(
+        new
+        {
+            Days = Lines[0].Series.Days.Select(d => d.ToString("MMM d", CultureInfo.InvariantCulture)),
+            Lines = Lines.Select(l => new { l.Signal.Key, l.Signal.Label, l.Series.Values }),
+        },
+        _json);
+
+    private string Description()
+    {
+        var latest = Lines[0].Series.Days.Count - 1;
+        var today = string.Join(", ", Lines.Select(l => $"{l.Signal.Label} {l.Series.Values[latest]?.ToString(CultureInfo.InvariantCulture) ?? "unknown"}"));
+        return string.Create(CultureInfo.InvariantCulture, $"Each KPI over the last {Lines[0].Series.Days.Count} days; today {today}.");
+    }
+}

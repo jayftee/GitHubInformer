@@ -1,0 +1,34 @@
+@using System.Globalization
+
+@if (Delta is { } delta)
+{
+    <span class="kpi-delta @CssClass(delta)" title="@Describe(delta)">@Arrow(delta) @Math.Abs(delta).ToString(CultureInfo.InvariantCulture)</span>
+}
+
+@code {
+    /// <summary>Gets or sets the change since yesterday; nothing is shown when it is unknown.</summary>
+    [Parameter]
+    public int? Delta { get; set; }
+
+    /// <summary>Gets or sets how the change is coloured.</summary>
+    [Parameter]
+    public DeltaTone Tone { get; set; } = DeltaTone.Alert;
+
+    private static string Arrow(int delta) => delta switch
+    {
+        > 0 => "▲",
+        < 0 => "▼",
+        _ => "●",
+    };
+
+    private static string Describe(int delta) =>
+        delta == 0 ? "Unchanged since yesterday" : $"{delta.ToString("+#;-#", CultureInfo.InvariantCulture)} since yesterday";
+
+    private string CssClass(int delta) => (delta, Tone) switch
+    {
+        (0, _) => "kpi-delta--unchanged",
+        (_, DeltaTone.Neutral) => "kpi-delta--neutral",
+        ( > 0, _) => "kpi-delta--worse",
+        _ => "kpi-delta--better",
+    };
+}

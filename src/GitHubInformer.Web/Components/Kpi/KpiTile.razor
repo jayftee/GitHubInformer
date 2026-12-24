@@ -1,0 +1,61 @@
+@*
+    A headline tile: family-coloured left border, label, big number and a breakdown line.
+    Links to its drill-down when Href is set. ChildContent fills the other slots: a DeltaBadge lands in
+    the "delta" grid area (class kpi-delta), a sparkline in the "spark" area (class spark).
+*@
+@using GitHubInformer.Core
+@if (Href is null)
+{
+    <div class="@CssClass">@Content</div>
+}
+else
+{
+    <a class="@CssClass" href="@Href">@Content</a>
+}
+
+@code {
+    /// <summary>Gets or sets the Signal's CSS key (its <see cref="Signal.Key"/>), which picks the border colour: <c>dependabot</c>, <c>malware</c>, <c>code-quality</c>, <c>secrets</c> or <c>open-prs</c>.</summary>
+    [Parameter]
+    [EditorRequired]
+    public string Family { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the tile's label, e.g. <c>Open PRs</c>.</summary>
+    [Parameter]
+    [EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the headline number, or <see langword="null"/> before there is data (shown as a dash).</summary>
+    [Parameter]
+    public int? Value { get; set; }
+
+    /// <summary>Gets or sets the breakdown line under the number, e.g. <c>Critical 3 · High 9</c>.</summary>
+    [Parameter]
+    public string? Breakdown { get; set; }
+
+    /// <summary>Gets or sets the drill-down link (from <see cref="DashboardQuery.DrillDownHref(Signal, string?)"/>, so it keeps the current filter), or <see langword="null"/> for a tile that does not link.</summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>Gets or sets extra CSS classes, e.g. a state modifier.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Gets or sets extra tile content, such as the delta or the sparkline.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string CssClass => string.Join(
+        ' ',
+        new[] { "kpi", $"fam-{Family}", Class }.Where(c => !string.IsNullOrWhiteSpace(c)));
+
+    private RenderFragment Content => __builder =>
+    {
+        <div class="kpi-label">@Label</div>
+        <div class="kpi-value">@(Value?.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) ?? "—")</div>
+        @if (Breakdown is not null)
+        {
+            <div class="kpi-breakdown">@Breakdown</div>
+        }
+        @ChildContent
+    };
+}

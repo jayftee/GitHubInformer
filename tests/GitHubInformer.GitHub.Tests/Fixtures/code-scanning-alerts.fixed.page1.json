@@ -1,0 +1,30 @@
+[
+  {
+    "number": 31,
+    "created_at": "2026-12-01T09:00:00Z",
+    "updated_at": "2026-12-19T08:05:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/31",
+    "state": "fixed",
+    "fixed_at": "2026-12-19T08:00:00Z",
+    "dismissed_by": null,
+    "dismissed_at": null,
+    "dismissed_reason": null,
+    "dismissed_comment": null,
+    "rule": { "id": "js/sql-injection", "severity": "warning", "security_severity_level": "high", "description": "Database query built from user-controlled sources", "name": "js/sql-injection" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" }
+  },
+  {
+    "number": 30,
+    "created_at": "2026-11-10T09:00:00Z",
+    "updated_at": "2026-12-18T15:00:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/30",
+    "state": "fixed",
+    "fixed_at": "2026-12-18T14:30:00Z",
+    "dismissed_by": null,
+    "dismissed_at": null,
+    "dismissed_reason": null,
+    "dismissed_comment": null,
+    "rule": { "id": "cs/missed-readonly-modifier", "severity": "warning", "security_severity_level": null, "description": "Missed 'readonly' opportunity", "name": "cs/missed-readonly-modifier" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" }
+  }
+]

@@ -1,0 +1,108 @@
+@page "/alerts"
+@*
+    The drill-down for one family: family tabs, every level per Watched Repo, then the items linking to GitHub.
+    URL: family (the Signal key; defaults to Dependabot), optional level, repeatable (narrows the item list to those Levels), repos (the repo filter).
+*@
+@using System.Globalization
+@using GitHubInformer.Core
+@using Microsoft.Extensions.Options
+@inject ISnapshotStore SnapshotStore
+@inject IOptions<SharedSettings> Settings
+@inject TimeProvider Clock
+
+<PageTitle>@Family.Label · GitHub Informer</PageTitle>
+<PageBreadcrumb>@Family.Label@(SelectedLevels is null ? null : $" › {SelectedLevels}")</PageBreadcrumb>
+
+<div class="page-head">
+    <h1 class="page-title">@Family.Label</h1>
+    <RepoFilterForm />
+    <ExportButton />
+</div>
+
+<nav aria-label="Alert Families">
+    <ul class="nav nav-pills family-tabs">
+        @foreach (var family in Signal.All)
+        {
+            <li class="nav-item">
+                <a class="nav-link @(family == Family ? "active" : null)" aria-current="@(family == Family ? "page" : null)"
+                   href="@Query.DrillDownHref(family)">@family.Label</a>
+            </li>
+        }
+    </ul>
+</nav>
+
+@if (_drillDown is not null)
+{
+    <section class="panel" aria-labelledby="counts-title">
+        <h2 id="counts-title" class="panel-title">Counts by repo <small class="text-body-secondary fw-normal">every level</small></h2>
+        <div class="table-responsive">
+            <CountTable Model="@CountTableModel.ForDrillDown(_drillDown, Query)" />
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="items-title">
+        <h2 id="items-title" class="panel-title">
+            Items <small class="text-body-secondary fw-normal">@_drillDown.Items.Count.ToString("N0", CultureInfo.InvariantCulture) open@(SelectedLevels is null ? null : $" at {SelectedLevels}") · links go to GitHub</small>
+            @if (SelectedLevels is not null)
+            {
+                <a class="small fw-normal ms-2" href="@Query.DrillDownHref(Family)">Show every level</a>
+            }
+        </h2>
+        @if (_drillDown.Items.Count == 0)
+        {
+            <p class="text-body-secondary mb-0">Nothing open.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover drill-items">
+                    <thead>
+                        <tr>
+                            <th scope="col">@(Family == Signal.OpenPrs ? "Opened by" : "Level")</th>
+                            <th scope="col">Repo</th>
+                            <th scope="col" class="text-end">#</th>
+                            <th scope="col">Title</th>
+                            <th scope="col">Opened</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in _drillDown.Items)
+                        {
+                            <tr>
+                                <td><span class="lvl-pill lvl-@item.Level.ToLowerInvariant()">@Family.LevelLabel(item.Level)</span></td>
+                                <td>@item.Repo.Name</td>
+                                <td class="text-end">@item.Number.ToString(CultureInfo.InvariantCulture)</td>
+                                <td><a href="@item.HtmlUrl" target="_blank" rel="noopener">@item.Title</a></td>
+                                <td class="small"><time datetime="@item.OpenedAt.ToString("O", CultureInfo.InvariantCulture)">@item.OpenedAt.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private DrillDown? _drillDown;
+
+    [CascadingParameter]
+    private DashboardQuery Query { get; set; } = new(RepoFilter.All);
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private Signal Family => Query.Family ?? Signal.Dependabot;
+
+    // The Levels the item list is narrowed to, e.g. "Critical + High", or null for every Level.
+    private string? SelectedLevels => Query.Levels.Count == 0 ? null : string.Join(" + ", Query.Levels.Select(Family.LevelLabel));
+
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        var cancellationToken = HttpContext?.RequestAborted ?? CancellationToken.None;
+        var snapshot = await SnapshotStore.GetLatestSnapshotAsync(cancellationToken).ConfigureAwait(true);
+        _drillDown = DrillDown.From(snapshot, Settings.Value, Query.Repos, Family, Query.Levels, Clock.GetUtcNow());
+    }
+
+}

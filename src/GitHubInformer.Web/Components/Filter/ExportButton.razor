@@ -1,0 +1,19 @@
+@*
+    The Export to Excel button: downloads the Open Items Export for the current repo filter, or, with Activity set, the
+    Activity Export for the current period and repo filter. Absent in TV mode, where nobody clicks.
+*@
+@using GitHubInformer.Core
+
+@if (!Query.Tv)
+{
+    <a class="btn btn-outline-secondary btn-sm export-btn" href="@(Activity ? Query.ActivityExportHref() : Query.OpenExportHref())" download>Export to Excel</a>
+}
+
+@code {
+    /// <summary>Gets or sets a value indicating whether the button downloads the Activity Export rather than the Open Items Export.</summary>
+    [Parameter]
+    public bool Activity { get; set; }
+
+    [CascadingParameter]
+    private DashboardQuery Query { get; set; } = new(RepoFilter.All);
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "number": 45,
+    "title": "Old experiment, commented on recently",
+    "state": "closed",
+    "html_url": "https://github.com/OrgRootName/repo13/pull/45",
+    "created_at": "2026-10-01T16:30:00Z",
+    "updated_at": "2026-11-20T08:00:00Z",
+    "closed_at": "2026-11-01T08:00:00Z",
+    "merged_at": null,
+    "user": { "login": "jdoe_org", "type": "User" }
+  },
+  {
+    "number": 30,
+    "title": "Merged before the retention start",
+    "state": "closed",
+    "html_url": "https://github.com/OrgRootName/repo13/pull/30",
+    "created_at": "2026-10-01T16:30:00Z",
+    "updated_at": "2026-11-10T08:00:00Z",
+    "closed_at": "2026-11-10T08:00:00Z",
+    "merged_at": "2026-11-10T08:00:00Z",
+    "user": { "login": "jdoe_org", "type": "User" }
+  }
+]

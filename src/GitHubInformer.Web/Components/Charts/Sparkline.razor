@@ -1,0 +1,23 @@
+@*
+    A tile's sparkline. The server embeds the values as JSON (null = no value: no successful Harvest that day, or a time
+    slot still in the future); js/dashboard.js draws them with ECharts in the tile's family colour, across the tile's full width.
+    Kind: "line" (the Overview's 30-day trends), "bar" (counts per time slot) or "step" (a running total, which may go below zero).
+*@
+@using System.Text.Json
+@using GitHubInformer.Core
+
+<div class="chart spark" data-chart="spark" data-kind="@Kind" data-series="@JsonSerializer.Serialize(Values ?? Series?.Values ?? [])" aria-hidden="true"></div>
+
+@code {
+    /// <summary>Gets or sets the tile's headline series; nothing is drawn when it is empty or unknown.</summary>
+    [Parameter]
+    public DailySeries? Series { get; set; }
+
+    /// <summary>Gets or sets the values to draw instead of <see cref="Series"/>, e.g. an Activity tile's counts per time slot.</summary>
+    [Parameter]
+    public IReadOnlyList<int?>? Values { get; set; }
+
+    /// <summary>Gets or sets how the values are drawn: <c>line</c>, <c>bar</c> or <c>step</c>.</summary>
+    [Parameter]
+    public string Kind { get; set; } = "line";
+}

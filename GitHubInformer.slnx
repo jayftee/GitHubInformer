@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GitHubInformer.Cli/GitHubInformer.Cli.csproj" />
+    <Project Path="src/GitHubInformer.Collector/GitHubInformer.Collector.csproj" />
+    <Project Path="src/GitHubInformer.Components/GitHubInformer.Components.csproj" />
+    <Project Path="src/GitHubInformer.Core/GitHubInformer.Core.csproj" />
+    <Project Path="src/GitHubInformer.Data/GitHubInformer.Data.csproj" />
+    <Project Path="src/GitHubInformer.Exports/GitHubInformer.Exports.csproj" />
+    <Project Path="src/GitHubInformer.GitHub/GitHubInformer.GitHub.csproj" />
+    <Project Path="src/GitHubInformer.Web/GitHubInformer.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GitHubInformer.Cli.Tests/GitHubInformer.Cli.Tests.csproj" />
+    <Project Path="tests/GitHubInformer.Collector.Tests/GitHubInformer.Collector.Tests.csproj" />
+    <Project Path="tests/GitHubInformer.Components.Tests/GitHubInformer.Components.Tests.csproj" />
+    <Project Path="tests/GitHubInformer.Core.Tests/GitHubInformer.Core.Tests.csproj" />
+    <Project Path="tests/GitHubInformer.Exports.Tests/GitHubInformer.Exports.Tests.csproj" />
+    <Project Path="tests/GitHubInformer.GitHub.Tests/GitHubInformer.GitHub.Tests.csproj" />
+    <Project Path="tests/GitHubInformer.Web.Tests/GitHubInformer.Web.Tests.csproj" />
+  </Folder>
+</Solution>

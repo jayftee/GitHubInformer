@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\GitHubInformer.Core\GitHubInformer.Core.csproj" />
+    <ProjectReference Include="..\GitHubInformer.Data\GitHubInformer.Data.csproj" />
+    <ProjectReference Include="..\GitHubInformer.Components\GitHubInformer.Components.csproj" />
+    <ProjectReference Include="..\GitHubInformer.Exports\GitHubInformer.Exports.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="10.0.16" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+</Project>

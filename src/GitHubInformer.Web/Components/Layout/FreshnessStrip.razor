@@ -1,0 +1,74 @@
+﻿@using System.Globalization
+@using GitHubInformer.Core
+
+<section class="freshness @(Counts.IsStale ? "freshness--stale" : null)" aria-label="Data freshness">
+    @if (Counts.IsStale)
+    {
+        <span class="freshness-warning" role="status">⚠ data may be out of date (no Harvest in the last @StaleWarningAfterMinutes.ToString(CultureInfo.InvariantCulture) minutes)</span>
+    }
+
+    @if (Counts.Coverage.Count > 0)
+    {
+        <span class="freshness-coverage">
+            Enabled in:
+            @foreach (var coverage in Counts.Coverage)
+            {
+                <span class="freshness-item" title="@Signal.LabelOf(coverage.Family) enabled on @coverage.Enabled.ToString(CultureInfo.InvariantCulture) of @coverage.Of.ToString(CultureInfo.InvariantCulture) repos with data; Not enabled repos show — and are excluded from totals">@Signal.LabelOf(coverage.Family) @coverage.Enabled.ToString(CultureInfo.InvariantCulture)/@coverage.Of.ToString(CultureInfo.InvariantCulture)</span>
+            }
+        </span>
+    }
+
+    @if (Counts.NoDataYet.Count > 0)
+    {
+        <span class="freshness-repos">
+            No data yet:
+            @foreach (var repo in Counts.NoDataYet)
+            {
+                <span class="freshness-item freshness-item--nodata" title="@Describe(repo)">@repo.Repo.Name</span>
+            }
+        </span>
+    }
+
+    @if (Counts.Stale.Count > 0)
+    {
+        <span class="freshness-repos">
+            Stale:
+            @foreach (var repo in Counts.Stale)
+            {
+                <span class="freshness-item freshness-item--stale" title="@Describe(repo)"><em>@repo.Repo.Name</em> (since @FormatTime(repo.LastHarvestedAt))</span>
+            }
+        </span>
+    }
+</section>
+
+@if (Problems.Count > 0)
+{
+    <ul class="freshness-errors" aria-label="Latest Harvest errors">
+        @foreach (var repo in Problems)
+        {
+            <li><strong>@repo.Repo.Name</strong> failed at @FormatTime(repo.Failure!.FailedAt): @repo.Failure.Error</li>
+        }
+    </ul>
+}
+
+@code {
+    /// <summary>Gets or sets the Snapshot counts whose freshness the strip shows.</summary>
+    [Parameter]
+    [EditorRequired]
+    public SnapshotCounts Counts { get; set; } = default!;
+
+    /// <summary>Gets or sets the stale threshold, named in the warning.</summary>
+    [Parameter]
+    public int StaleWarningAfterMinutes { get; set; }
+
+    private List<RepoCounts> Problems => Counts.Repos.Where(r => r.Failure is not null).ToList();
+
+    private static string Describe(RepoCounts repo) => repo switch
+    {
+        { Failure: { } failure } => $"Failed at {FormatTime(failure.FailedAt)}: {failure.Error}",
+        { State: RepoState.NoDataYet } => "Not harvested successfully yet",
+        _ => "Missed by the last Harvest",
+    };
+
+    private static string FormatTime(DateTimeOffset? time) => HarvestTime.Format(time, TimeZoneInfo.Local);
+}

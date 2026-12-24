@@ -1,0 +1,13 @@
+{
+  "number": 50,
+  "title": "Bump lodash from 4.17.20 to 4.17.21",
+  "state": "closed",
+  "html_url": "https://github.com/OrgRootName/repo13/pull/50",
+  "created_at": "2026-12-18T10:00:00Z",
+  "updated_at": "2026-12-19T10:00:00Z",
+  "closed_at": "2026-12-19T09:00:00Z",
+  "merged_at": "2026-12-19T09:00:00Z",
+  "merged": true,
+  "user": { "login": "dependabot[bot]", "type": "Bot" },
+  "merged_by": { "login": "asmith_org", "type": "User" }
+}

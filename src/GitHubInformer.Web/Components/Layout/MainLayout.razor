@@ -1,0 +1,121 @@
+@inherits LayoutComponentBase
+@using GitHubInformer.Core
+@using Microsoft.Extensions.Options
+@inject NavigationManager Navigation
+@inject IOptions<SharedSettings> Settings
+
+<div class="@(IsTv ? "app-shell tv" : "app-shell")">
+
+    @* TV mode drops the header and breadcrumb so the figures get the whole screen; the footer stays and carries the exit. *@
+    @if (!IsTv)
+    {
+        <header class="app-header">
+            <a href="@Query.OverviewHref()" class="app-logo" aria-label="GitHub Informer overview">
+                <picture>
+                    <source media="(max-width: 575.98px)" srcset="@Assets["images/icon-192.png"]" />
+                    <img src="@Assets["images/banner-40.png"]"
+                         srcset="@Assets["images/banner-40.png"] 1x, @Assets["images/banner-80.png"] 2x"
+                         width="188" height="40" alt="GitHub Informer" />
+                </picture>
+            </a>
+            <nav class="app-header-nav" aria-label="Pages">
+                @* A drill-down sits under the Overview, so its tab stays marked: "page" on the Overview itself, "true" below it. *@
+                <a href="@Query.OverviewHref()" aria-current="@(IsOverview ? "page" : IsDrillDown ? "true" : null)">Overview</a>
+                <a href="@Query.ActivityHref()" aria-current="@(IsActivity ? "page" : null)">Activity</a>
+            </nav>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a class="app-header-btn" href="@Query.TvToggleHref(CurrentPath)" aria-label="Show in TV mode" title="TV mode">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@TvIcon</svg>
+                </a>
+                <button id="theme-toggle" class="app-theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"></button>
+                <span class="small fw-medium app-header-account" title="Signed in">@HttpContext?.User.Identity?.Name</span>
+            </div>
+        </header>
+
+        <nav class="app-breadcrumb" aria-label="Breadcrumb">
+            <a href="@Query.HomeHref()">Home</a>
+            <span aria-hidden="true">&rsaquo;</span>
+            @if (IsOverview)
+            {
+                <span aria-current="page">Overview</span>
+            }
+            else
+            {
+                if (IsDrillDown)
+                {
+                    <a href="@Query.OverviewHref()">Overview</a>
+                    <span aria-hidden="true">&rsaquo;</span>
+                }
+
+                <SectionOutlet SectionName="@PageBreadcrumb.SectionName" />
+            }
+        </nav>
+    }
+
+    @* The footer scrolls with the content: it sits after the page, at the bottom of the screen only when the page is short. *@
+    <div class="app-scroll">
+        <main class="app-main">
+            <CascadingValue Value="Query">
+                @Body
+            </CascadingValue>
+        </main>
+
+        <footer class="app-footer">
+            <span class="fw-medium small">Ver. @AppVersion.Current</span>
+            @if (IsTv)
+            {
+                @* js/tvmode.js follows this link on Esc. *@
+                <a id="tv-exit" class="app-header-btn tv-exit ms-auto" href="@Query.TvToggleHref(CurrentPath)" aria-label="Exit TV mode" title="Exit TV mode (Esc)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@TvIcon<path class="tv-exit-slash" d="m3 3 18 18" /></svg>
+                </a>
+            }
+        </footer>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = DashboardQuery.ReposKey)]
+    private string[]? Repos { get; set; }
+
+    [SupplyParameterFromQuery(Name = DashboardQuery.FamilyKey)]
+    private string? Family { get; set; }
+
+    [SupplyParameterFromQuery(Name = DashboardQuery.LevelKey)]
+    private string[]? Levels { get; set; }
+
+    [SupplyParameterFromQuery(Name = DashboardQuery.DisplayKey)]
+    private string? Display { get; set; }
+
+    [SupplyParameterFromQuery(Name = DashboardQuery.PeriodKey)]
+    private string? Period { get; set; }
+
+    private DashboardQuery Query { get; set; } = new(RepoFilter.All);
+
+    private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+
+    private bool IsOverview => CurrentPath.Length == 0;
+
+    private bool IsDrillDown => CurrentPath == DashboardQuery.DrillDownPath;
+
+    private bool IsActivity => CurrentPath == DashboardQuery.ActivityPath;
+
+    // The TV drawing shared by the enter and exit buttons (antennas, set, screen, two knobs).
+    private static readonly MarkupString TvIcon = new("<path d=\"m7 2 5 5 5-5\" /><rect x=\"2\" y=\"7\" width=\"20\" height=\"14\" rx=\"3\" /><rect x=\"5\" y=\"10\" width=\"10\" height=\"8\" rx=\"1\" /><path d=\"M18.5 11h.01\" /><path d=\"M18.5 14.5h.01\" />");
+
+    private bool IsTv => Query.Tv;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        Query = DashboardQuery.Parse(
+            Repos,
+            Settings.Value.GitHub.ToWatchedRepos(),
+            Family,
+            Levels,
+            Display,
+            Period);
+    }
+}

@@ -1,0 +1,77 @@
+@*
+    The "What is opened" heatmap: an HTML table rather than an ECharts heatmap, so each column keeps its own colour
+    (dashboard.css .heat-col-*) and every cell is a plain link to the drill-down.
+*@
+@using System.Globalization
+@using GitHubInformer.Core
+
+@if (Map.Rows.Count == 0)
+{
+    <p class="chart-empty">No Watched Repo has data yet.</p>
+}
+else
+{
+    <div class="heatmap-wrap">
+        <table class="heatmap">
+            <thead>
+                <tr>
+                    <th scope="col" class="repo"><span class="visually-hidden">Repo</span></th>
+                    @foreach (var column in Map.Columns)
+                    {
+                        <th scope="col">@column.Label</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Map.Rows)
+                {
+                    <tr class="@(row.IsStale ? "is-stale" : null)">
+                        <th scope="row" class="repo" title="@StaleTitle(row)">
+                            @row.Repo.Name
+                            @if (row.IsStale)
+                            {
+                                <span class="stale-dot" aria-label="stale">●</span>
+                            }
+                        </th>
+                        @foreach (var cell in row.Cells)
+                        {
+                            @if (cell.Count is not { } count)
+                            {
+                                <td class="na" title="@cell.Column.Family.Label not enabled">—</td>
+                            }
+                            else
+                            {
+                                <td class="heat-col-@cell.Column.Key @CellClass(cell)" style="--pct:@(cell.Intensity.ToString(CultureInfo.InvariantCulture))%">
+                                    <a href="@row.Href(Query, cell)" title="@row.Repo.Name · @(cell.Column.Label.Replace('\n', ' '))">@(count == 0 ? "·" : count.ToString("N0", CultureInfo.InvariantCulture))</a>
+                                </td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    /// <summary>Gets or sets the heatmap to draw.</summary>
+    [Parameter]
+    [EditorRequired]
+    public Heatmap Map { get; set; } = default!;
+
+    [CascadingParameter]
+    private DashboardQuery Query { get; set; } = new(RepoFilter.All);
+
+    // Strong cells switch text colour to stay readable on the saturated end of the scale.
+    private static string? CellClass(HeatmapCell cell) =>
+        cell.Count == 0 ? "zero" : cell.Intensity >= 60 ? "heat-strong" : null;
+
+    private static string? StaleTitle(HeatmapRow row) => row switch
+    {
+        { IsStale: false } => null,
+        { Failure: { } failure } => $"Stale since {FormatTime(row.LastHarvestedAt)}: {failure.Error}",
+        _ => $"Stale since {FormatTime(row.LastHarvestedAt)}: missed by the last Harvest",
+    };
+
+    private static string FormatTime(DateTimeOffset? time) => HarvestTime.Format(time, TimeZoneInfo.Local);
+}

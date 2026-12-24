@@ -1,0 +1,16 @@
+@*
+    The current page's entry in the layout's breadcrumb, after "Overview". The Overview page itself renders none.
+*@
+<SectionContent SectionName="@SectionName">
+    <span aria-current="page">@ChildContent</span>
+</SectionContent>
+
+@code {
+    /// <summary>The section the layout's breadcrumb renders.</summary>
+    internal const string SectionName = "breadcrumb-current";
+
+    /// <summary>Gets or sets the current page's name.</summary>
+    [Parameter]
+    [EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+}

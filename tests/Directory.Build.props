@@ -1,0 +1,20 @@
+<Project>
+  <!--
+    Test projects inherit the repo-wide settings, minus the two rules that do not suit test code:
+    documentation of every test member (GenerateDocumentationFile=false, the opt-out
+    Directory.Build.props describes) and CA2007 (xUnit's own analyzer, xUnit1030, forbids the
+    ConfigureAwait(false) that CA2007 would demand).
+    Tests run on Microsoft.Testing.Platform (xUnit v3 native runner), selected in global.json.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Lets every test project write Cobertura coverage (dotnet test with coverage on); quality.ps1 uses it. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+  </ItemGroup>
+</Project>

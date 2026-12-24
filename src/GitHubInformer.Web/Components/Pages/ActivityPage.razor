@@ -1,0 +1,254 @@
+@page "/activity"
+@*
+    What was closed during a period: KPI tiles, the per-repo table and the activity feed, for the Period Selector's period.
+    URL: period (a Period Selector value; Today when missing or unknown), repos (the repo filter),
+    feed-repo and feed-column (narrow the feed to a table cell), display=tv.
+*@
+@using System.Globalization
+@using GitHubInformer.Core
+@using Microsoft.Extensions.Options
+@inject ISnapshotStore SnapshotStore
+@inject IOptions<SharedSettings> Settings
+@inject TimeProvider Clock
+
+<PageTitle>Activity · GitHub Informer</PageTitle>
+<PageBreadcrumb>Activity</PageBreadcrumb>
+
+<div class="page-head">
+    <div class="page-title-group">
+        <h1 class="page-title">Activity</h1>
+        <LastHarvested Counts="@_counts" />
+    </div>
+    @* Drawn like the repo filter: a pill that opens a pane, here of radio buttons. A pick submits the form at once
+       (js/autosubmit.js); without JavaScript the Show button does it. *@
+    <details class="repo-filter period-filter">
+        <summary>Period: @Period.LabelOf(_report.Period.Kind)</summary>
+        <form method="get" action="@DashboardQuery.ActivityPath" class="repo-filter-panel period-filter-panel">
+            @foreach (var (key, value) in Query.ToQuery().Where(p => p.Key != DashboardQuery.PeriodKey))
+            {
+                <input type="hidden" name="@key" value="@value" />
+            }
+            <fieldset>
+                <legend class="visually-hidden">Period Selector</legend>
+                @foreach (var kind in Period.Choices)
+                {
+                    <label class="form-check">
+                        <input class="form-check-input" type="radio" name="@DashboardQuery.PeriodKey" value="@Period.KeyOf(kind)" checked="@(kind == _report.Period.Kind)" data-autosubmit />
+                        <span class="form-check-label">@Period.LabelOf(kind)</span>
+                    </label>
+                }
+            </fieldset>
+            <noscript><button class="btn btn-primary btn-sm mt-2" type="submit">Show</button></noscript>
+        </form>
+    </details>
+    <RepoFilterForm />
+    <ExportButton Activity="true" />
+</div>
+
+@if (_report.KeptSinceNote(TimeZone) is { } keptSinceNote)
+{
+    <p class="kept-since-note" role="note">@keptSinceNote</p>
+}
+
+<section class="tiles" aria-label="Headline figures">
+    @foreach (var tile in _report.Tiles)
+    {
+        <KpiTile Family="@tile.Key" Label="@tile.Label" Value="@tile.Value" Breakdown="@tile.Breakdown" Href="@(tile.FeedColumn is null ? null : Query.ActivityHref(null, tile.FeedColumn))" Class="@TrendClass(tile.Trend)">
+            @* Bars per time slot across the whole period; Net change, a running total, as a stepped line. *@
+            <Sparkline Values="@_timeline.Series[tile.Key]" Kind="@(tile.Key == NetChangeKey ? "step" : "bar")" />
+        </KpiTile>
+    }
+</section>
+
+<section class="panel" aria-label="Activity by repo">
+    <div class="table-responsive">
+        <table class="table table-sm drill-table activity-table">
+            <thead>
+                <tr>
+                    <th scope="col" rowspan="2"><span class="visually-hidden">Repo</span></th>
+                    @foreach (var group in _report.Groups)
+                    {
+                        <th scope="colgroup" colspan="@group.Columns.Count" class="activity-group">@group.Label</th>
+                    }
+                </tr>
+                <tr>
+                    @foreach (var column in _report.Columns)
+                    {
+                        <th scope="col" class="@ColumnClass(column)">@column.Heading</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in _report.Rows)
+                {
+                    <tr>
+                        <th scope="row" class="repo">@row.Repo!.Name</th>
+                        @Cells(row)
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="activity-totals">
+                    <th scope="row" class="repo">All Watched Repos</th>
+                    @Cells(_report.Totals)
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+
+<section class="panel" aria-labelledby="flow-title">
+    <h2 id="flow-title" class="panel-title">Alerts in and out</h2>
+    <ActivityFlowChart Report="@_report" Timeline="@_timeline" />
+</section>
+
+<section id="feed" class="panel" aria-labelledby="feed-title">
+    <h2 id="feed-title" class="panel-title">
+        Activity feed <small class="text-body-secondary fw-normal">@_feed.Count.ToString("N0", CultureInfo.InvariantCulture) closed, newest first@(FeedFilterLabel is null ? null : $" · {FeedFilterLabel}") · links go to GitHub</small>
+        @if (FeedFilterLabel is not null)
+        {
+            <a class="small fw-normal ms-2" href="@Query.ActivityHref()#feed">Show all</a>
+        }
+    </h2>
+    @if (_feed.Count == 0)
+    {
+        <p class="text-body-secondary mb-0">Nothing closed in this period.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover drill-items activity-feed">
+                <thead>
+                    <tr>
+                        <th scope="col">Repo</th>
+                        <th scope="col">Signal</th>
+                        <th scope="col">Level</th>
+                        <th scope="col" class="text-end">#</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Outcome</th>
+                        <th scope="col">Closed</th>
+                        <th scope="col">Who</th>
+                        <th scope="col">Reason and comment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _feed)
+                    {
+                        <tr class="@(item.IsDismissedWithoutComment ? "activity-no-comment" : null)">
+                            <td>@item.Repo.Name</td>
+                            <td>@ActivityLayout.SignalLabel(item.Signal)</td>
+                            <td><span class="lvl-pill lvl-@item.Level.ToLowerInvariant()">@ActivityLayout.LevelLabel(item)</span></td>
+                            <td class="text-end">@item.Number.ToString(CultureInfo.InvariantCulture)</td>
+                            <td><a href="@item.HtmlUrl" target="_blank" rel="noopener">@item.Title</a></td>
+                            <td>@ActivityLayout.OutcomeLabel(item.Outcome)</td>
+                            <td class="small"><time datetime="@item.ClosedAt.ToString("O", CultureInfo.InvariantCulture)">@HarvestTime.Format(item.ClosedAt, TimeZone)</time></td>
+                            <td>@(item.Actor ?? "—")</td>
+                            <td class="small">
+                                @if (item.Reason is not null)
+                                {
+                                    <span class="fw-semibold">@ActivityLayout.ReasonLabel(item.Reason)</span>
+                                }
+                                @if (item.IsDismissedWithoutComment)
+                                {
+                                    <span class="activity-flag" title="Dismissed without a comment: undocumented risk acceptance">No comment</span>
+                                }
+                                else if (item.Comment is not null)
+                                {
+                                    <span class="activity-comment">@item.Comment</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<FreshnessStrip Counts="@_counts" StaleWarningAfterMinutes="@Settings.Value.StaleWarningAfterMinutes" />
+
+@code {
+    // The Net change tile's key (ActivityLayout.FlowTiles): its sparkline is a running total, drawn as a stepped line.
+    private const string NetChangeKey = "net-change";
+
+    private ActivityReport _report = default!;
+    private ActivityTimeline _timeline = default!;
+    private IReadOnlyList<Activity> _feed = [];
+    private SnapshotCounts _counts = default!;
+
+    [CascadingParameter]
+    private DashboardQuery Query { get; set; } = new(RepoFilter.All);
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = DashboardQuery.FeedRepoKey)]
+    private string? FeedRepo { get; set; }
+
+    [SupplyParameterFromQuery(Name = DashboardQuery.FeedColumnKey)]
+    private string? FeedColumn { get; set; }
+
+    private TimeZoneInfo TimeZone => Clock.LocalTimeZone;
+
+    // e.g. "repo13, PRs merged › Dependabot", or null when the feed isn't narrowed.
+    private string? FeedFilterLabel
+    {
+        get
+        {
+            var column = _report.Column(FeedColumn);
+            var parts = new[] { FeedRepo, column is null ? null : $"{_report.GroupOf(column).Label} › {column.Label}" }.OfType<string>().ToList();
+            return parts.Count == 0 ? null : string.Join(", ", parts);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnParametersSetAsync()
+    {
+        var cancellationToken = HttpContext?.RequestAborted ?? CancellationToken.None;
+        var now = Clock.GetUtcNow();
+        var snapshot = await SnapshotStore.GetLatestSnapshotAsync(cancellationToken).ConfigureAwait(true);
+        _report = await ActivityReport.ReadAsync(SnapshotStore, snapshot, Settings.Value, Query.ActivityPeriod ?? PeriodKind.Today, Query.Repos, now, TimeZone, cancellationToken).ConfigureAwait(true);
+        _feed = _report.Feed(FeedRepo, FeedColumn);
+        _timeline = _report.Timeline(TimeZone);
+        _counts = SnapshotCounts.From(snapshot.For(Query.Repos), Settings.Value, now, Query.Repos);
+    }
+
+    // Net change: green when the open alerts shrank, red when they grew.
+    private static string? TrendClass(ActivityTrend trend) => trend switch
+    {
+        ActivityTrend.Shrinking => "kpi-shrinking",
+        ActivityTrend.Growing => "kpi-growing",
+        _ => null,
+    };
+
+    // Each group starts with a divider, so its centred heading sits between its own dividers; a group's Total is bold.
+    private string? ColumnClass(ActivityColumn column)
+    {
+        var group = _report.GroupOf(column);
+        var classes = new[] { column == group.Columns[0] ? "activity-group-start" : null, column == group.Total ? "activity-total" : null };
+        return string.Join(' ', classes.OfType<string>()) is { Length: > 0 } css ? css : null;
+    }
+
+    private RenderFragment Cells(ActivityTableRow row) => __builder =>
+    {
+        for (var i = 0; i < row.Counts.Count; i++)
+        {
+            var column = _report.Columns[i];
+            var count = row.Counts[i];
+            <td class="@ColumnClass(column)">
+                @if (count == 0)
+                {
+                    <span class="activity-zero">·</span>
+                }
+                else if (column.CountsNewAlerts)
+                {
+                    @count.ToString("N0", CultureInfo.InvariantCulture)
+                }
+                else
+                {
+                    <a href="@Query.ActivityHref(row.Repo?.Name, column.Key)">@count.ToString("N0", CultureInfo.InvariantCulture)</a>
+                }
+            </td>
+        }
+    };
+}

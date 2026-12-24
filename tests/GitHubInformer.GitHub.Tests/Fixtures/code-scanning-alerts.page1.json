@@ -1,0 +1,30 @@
+[
+  {
+    "number": 21,
+    "created_at": "2026-11-20T08:15:00Z",
+    "url": "https://api.github.com/repos/OrgRootName/repo35/code-scanning/alerts/21",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/21",
+    "state": "open",
+    "rule": { "id": "js/sql-injection", "severity": "warning", "security_severity_level": "high", "description": "Database query built from user-controlled sources", "name": "js/sql-injection", "tags": [ "security", "external/cwe/cwe-089" ] },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" },
+    "most_recent_instance": { "ref": "refs/heads/main", "state": "open", "location": { "path": "src/db.js", "start_line": 12 } }
+  },
+  {
+    "number": 22,
+    "created_at": "2026-11-21T08:15:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/22",
+    "state": "open",
+    "rule": { "id": "js/useless-assignment", "severity": "error", "security_severity_level": null, "description": "Useless assignment to local variable", "name": "js/useless-assignment" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" },
+    "most_recent_instance": { "ref": "refs/heads/main", "state": "open", "location": { "path": "src/app.js", "start_line": 3 } }
+  },
+  {
+    "number": 23,
+    "created_at": "2026-11-22T08:15:00Z",
+    "html_url": "https://github.com/OrgRootName/repo35/security/code-scanning/23",
+    "state": "open",
+    "rule": { "id": "js/unused-local-variable", "severity": "note", "security_severity_level": null, "description": "Unused variable, import, function or class", "name": "js/unused-local-variable" },
+    "tool": { "name": "CodeQL", "guid": null, "version": "2.20.0" },
+    "most_recent_instance": { "ref": "refs/heads/main", "state": "open", "location": { "path": "src/app.js", "start_line": 1 } }
+  }
+]
